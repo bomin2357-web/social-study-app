@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>사회 탐구 노트 — 5·6학년</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --red-line: #e05252;
+    --ink: #1a1a2e;
+    --ink-light: #4a4a6a;
+    --ink-muted: #8888aa;
+    --paper: #fefdf8;
+    --paper-line: #dde8f5;
+    --paper-margin: #fce8e8;
+    --accent: #2563c4;
+    --accent-bg: #eef3fc;
+    --success: #1a7a4a;
+    --success-bg: #e6f4ed;
+    --danger: #c0392b;
+    --danger-bg: #fdecea;
+    --shadow: rgba(30,30,80,0.08);
+    --line-height: 36px;
+  }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background-color: #e8ecf4;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 2rem 1rem 4rem;
+  }
+
+  .notebook {
+    width: 100%;
+    max-width: 720px;
+    background: var(--paper);
+    border-radius: 4px 12px 12px 4px;
+    box-shadow:
+      -4px 0 0 #c9b97a,
+      -8px 0 0 #b8a86a,
+      0 4px 24px var(--shadow),
+      0 1px 4px var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .notebook::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 68px;
+    width: 2px; height: 100%;
+    background: var(--red-line);
+    opacity: 0.7;
+    z-index: 1;
+  }
+
+  .notebook-lines {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image: repeating-linear-gradient(
+      transparent,
+      transparent calc(var(--line-height) - 1px),
+      var(--paper-line) calc(var(--line-height) - 1px),
+      var(--paper-line) var(--line-height)
+    );
+    background-position: 0 72px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .content {
+    position: relative;
+    z-index: 2;
+    padding: 0 2rem 3rem 5.5rem;
+  }
+
+  .header {
+    padding: 1.5rem 0 1rem;
+    border-bottom: 2px solid var(--ink);
+    margin-bottom: 2rem;
+  }
+
+  .header-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .header-title {
+    font-family: 'Nanum Myeongjo', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+
+  .header-sub {
+    font-size: 13px;
+    color: var(--ink-light);
+    margin-top: 6px;
+  }
+
+  .section-label {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--red-line);
+    text-transform: uppercase;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .search-area {
+    margin-bottom: 2rem;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+  }
+
+  .concept-input {
+    flex: 1;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 15px;
+    padding: 10px 14px;
+    border: 1.5px solid #c8c8e0;
+    border-radius: 8px;
+    background: #fff;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s;
+    line-height: 1.5;
+  }
+
+  .concept-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(37,99,196,0.12);
+  }
+
+  .ask-btn {
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 10px 20px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s, transform 0.1s;
+    flex-shrink: 0;
+  }
+
+  .ask-btn:hover { background: #1a4fa8; }
+  .ask-btn:active { transform: scale(0.97); }
+  .ask-btn:disabled { background: #9bb0d8; cursor: not-allowed; }
+
+  .examples {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .example-chip {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid #c8c8e0;
+    background: #fff;
+    color: var(--ink-light);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .example-chip:hover {
+    background: var(--accent-bg);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .result-area {
+    display: none;
+  }
+
+  .result-area.visible {
+    display: block;
+  }
+
+  .result-divider {
+    border: none;
+    border-top: 1px dashed #c8c8e0;
+    margin: 1.5rem 0;
+  }
+
+  .concept-title {
+    font-family: 'Nanum Myeongjo', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .concept-title::before {
+    content: '✦';
+    color: var(--accent);
+    font-size: 14px;
+    font-family: serif;
+  }
+
+  .explanation-text {
+    font-size: 15px;
+    line-height: 1.85;
+    color: var(--ink);
+    white-space: pre-wrap;
+    word-break: keep-all;
+  }
+
+  .action-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 1.5rem;
+  }
+
+  .action-btn {
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 16px;
+    border-radius: 20px;
+    border: 1.5px solid #c8c8e0;
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .action-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-bg);
+  }
+
+  .action-btn:active { transform: scale(0.97); }
+  .action-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .action-btn .btn-icon { font-size: 15px; }
+
+  .secondary-area {
+    margin-top: 1.5rem;
+    display: none;
+  }
+
+  .secondary-area.visible {
+    display: block;
+  }
+
+  .secondary-label {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--red-line);
+    text-transform: uppercase;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .secondary-box {
+    background: var(--accent-bg);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 14px 16px;
+    font-size: 15px;
+    line-height: 1.85;
+    color: var(--ink);
+    white-space: pre-wrap;
+    word-break: keep-all;
+  }
+
+  .quiz-area {
+    margin-top: 1.5rem;
+    display: none;
+  }
+
+  .quiz-area.visible {
+    display: block;
+  }
+
+  .quiz-card {
+    background: #fff;
+    border: 1.5px solid #c8c8e0;
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+  }
+
+  .quiz-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 3px 10px;
+    background: #fff4e0;
+    color: #a06200;
+    border-radius: 20px;
+    border: 1px solid #f5c842;
+    margin-bottom: 12px;
+  }
+
+  .quiz-question {
+    font-family: 'Nanum Myeongjo', serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.6;
+    margin-bottom: 1rem;
+    word-break: keep-all;
+  }
+
+  .quiz-choices {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 1rem;
+  }
+
+  .choice-btn {
+    flex: 1;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    padding: 12px;
+    border-radius: 10px;
+    border: 2px solid #c8c8e0;
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .choice-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--accent-bg);
+    color: var(--accent);
+  }
+
+  .choice-btn:disabled { cursor: not-allowed; }
+
+  .choice-btn.correct {
+    border-color: var(--success);
+    background: var(--success-bg);
+    color: var(--success);
+  }
+
+  .choice-btn.wrong {
+    border-color: var(--danger);
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+
+  .quiz-feedback {
+    display: none;
+    font-size: 14px;
+    line-height: 1.7;
+    padding: 10px 14px;
+    border-radius: 8px;
+    word-break: keep-all;
+  }
+
+  .quiz-feedback.correct {
+    display: block;
+    background: var(--success-bg);
+    color: var(--success);
+    border-left: 3px solid var(--success);
+  }
+
+  .quiz-feedback.wrong {
+    display: block;
+    background: var(--danger-bg);
+    color: var(--danger);
+    border-left: 3px solid var(--danger);
+  }
+
+  .loading-dots {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+    color: var(--ink-muted);
+    font-size: 14px;
+    padding: 8px 0;
+  }
+
+  .loading-dots span {
+    width: 6px; height: 6px;
+    background: var(--ink-muted);
+    border-radius: 50%;
+    animation: blink 1.2s infinite;
+  }
+
+  .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes blink {
+    0%, 80%, 100% { opacity: 0.2; }
+    40% { opacity: 1; }
+  }
+
+  .footer-note {
+    margin-top: 2.5rem;
+    font-size: 12px;
+    color: var(--ink-muted);
+    text-align: right;
+    font-style: italic;
+  }
+
+  @media (max-width: 480px) {
+    .content { padding: 0 1rem 3rem 4rem; }
+    .header-title { font-size: 22px; }
+    .action-buttons { gap: 6px; }
+    .action-btn { font-size: 12px; padding: 7px 12px; }
+    .quiz-choices { flex-direction: column; }
+    .choice-btn { padding: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="notebook">
+  <div class="notebook-lines"></div>
+  <div class="content">
+
+    <header class="header">
+      <div class="header-eyebrow">초등학교 5·6학년 사회</div>
+      <h1 class="header-title">사회 탐구 노트 📖</h1>
+      <p class="header-sub">궁금한 사회 개념을 입력하면 쉽게 설명해 드려요!</p>
+    </header>
+
+    <section class="search-area">
+      <div class="section-label">무엇이 궁금한가요?</div>
+      <div class="input-row">
+        <input
+          id="conceptInput"
+          class="concept-input"
+          type="text"
+          placeholder="예: 민주주의가 뭐야?"
+          maxlength="100"
+        />
+        <button class="ask-btn" id="askBtn" onclick="explain()">설명해줘!</button>
+      </div>
+      <div class="examples">
+        <span class="example-chip" onclick="setExample('민주주의가 뭐야?')">민주주의</span>
+        <span class="example-chip" onclick="setExample('인권이 뭐야?')">인권</span>
+        <span class="example-chip" onclick="setExample('삼권분립이 뭐야?')">삼권분립</span>
+        <span class="example-chip" onclick="setExample('세금은 왜 내?')">세금</span>
+        <span class="example-chip" onclick="setExample('국회가 하는 일이 뭐야?')">국회</span>
+        <span class="example-chip" onclick="setExample('지방자치제가 뭐야?')">지방자치</span>
+      </div>
+    </section>
+
+    <div class="result-area" id="resultArea">
+      <hr class="result-divider">
+
+      <div class="section-label" id="resultLabel">설명</div>
+      <p class="concept-title" id="conceptTitle"></p>
+
+      <div id="explanationLoading" class="loading-dots" style="display:none">
+        <span></span><span></span><span></span>
+        <span style="margin-left:6px;background:none;width:auto;height:auto;font-size:14px;animation:none;opacity:0.6;">설명 불러오는 중…</span>
+      </div>
+      <div class="explanation-text" id="explanationText"></div>
+
+      <div class="action-buttons" id="actionButtons" style="display:none">
+        <button class="action-btn" id="simplerBtn" onclick="getSimpler()">
+          <span class="btn-icon">🧒</span> 더 쉽게 설명해줘
+        </button>
+        <button class="action-btn" id="exampleBtn" onclick="getExample()">
+          <span class="btn-icon">💡</span> 예시 들어줘
+        </button>
+        <button class="action-btn" id="quizBtn" onclick="getQuiz()">
+          <span class="btn-icon">✏️</span> 퀴즈 내줘
+        </button>
+      </div>
+
+      <div class="secondary-area" id="secondaryArea">
+        <div class="secondary-label" id="secondaryLabel"></div>
+        <div id="secondaryLoading" class="loading-dots" style="display:none">
+          <span></span><span></span><span></span>
+          <span style="margin-left:6px;background:none;width:auto;height:auto;font-size:14px;animation:none;opacity:0.6;">생각 중…</span>
+        </div>
+        <div class="secondary-box" id="secondaryText" style="display:none"></div>
+      </div>
+
+      <div class="quiz-area" id="quizArea">
+        <div class="quiz-card">
+          <div class="quiz-badge">OX 퀴즈</div>
+          <div id="quizLoading" class="loading-dots" style="display:none">
+            <span></span><span></span><span></span>
+            <span style="margin-left:6px;background:none;width:auto;height:auto;font-size:14px;animation:none;opacity:0.6;">퀴즈 만드는 중…</span>
+          </div>
+          <div id="quizContent" style="display:none">
+            <p class="quiz-question" id="quizQuestion"></p>
+            <div class="quiz-choices">
+              <button class="choice-btn" id="btnO" onclick="checkAnswer('O')">⭕ 맞아요</button>
+              <button class="choice-btn" id="btnX" onclick="checkAnswer('X')">❌ 틀려요</button>
+            </div>
+            <div class="quiz-feedback" id="quizFeedback"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <p class="footer-note">5·6학년 사회 교과서 개념 중심으로 설명해 드려요.</p>
+
+  </div>
+</div>
+
+<script>
+let currentConcept = '';
+let currentAnswer = '';
+
+function setExample(text) {
+  document.getElementById('conceptInput').value = text;
+  document.getElementById('conceptInput').focus();
+}
+
+document.getElementById('conceptInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') explain();
+});
+
+async function callClaude(systemPrompt, userPrompt) {
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1000,
+      system: systemPrompt,
+      messages: [{ role: 'user', content: userPrompt }]
+    })
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error?.message || '오류가 발생했어요.');
+  return data.content.map(b => b.text || '').join('');
+}
+
+async function explain() {
+  const input = document.getElementById('conceptInput').value.trim();
+  if (!input) { document.getElementById('conceptInput').focus(); return; }
+
+  currentConcept = input;
+  currentAnswer = '';
+
+  const resultArea = document.getElementById('resultArea');
+  resultArea.classList.add('visible');
+  document.getElementById('conceptTitle').textContent = input.replace(/[?？]/g, '').trim();
+  document.getElementById('explanationText').textContent = '';
+  document.getElementById('actionButtons').style.display = 'none';
+
+  document.getElementById('secondaryArea').classList.remove('visible');
+  document.getElementById('quizArea').classList.remove('visible');
+  document.getElementById('secondaryText').style.display = 'none';
+  document.getElementById('quizContent').style.display = 'none';
+
+  const loadEl = document.getElementById('explanationLoading');
+  loadEl.style.display = 'flex';
+
+  const askBtn = document.getElementById('askBtn');
+  askBtn.disabled = true;
+
+  const systemPrompt = `너는 초등학교 5~6학년 사회 선생님이야. 학생이 묻는 사회 개념을 아주 쉽고 친절하게 설명해줘.
+규칙:
+- 초등학생이 이해할 수 있는 말로 설명해. 어려운 한자어나 영어는 쓰지 마.
+- 설명은 3~5문장으로 핵심만 간결하게 써.
+- 따뜻하고 친근한 말투를 써. (예: ~이에요, ~해요)
+- 교과서에 나오는 개념 위주로 정확하게 설명해.
+- 이모지는 쓰지 마.`;
+
+  try {
+    const result = await callClaude(systemPrompt, `"${input}" 에 대해 설명해줘.`);
+    document.getElementById('explanationText').textContent = result.trim();
+    document.getElementById('actionButtons').style.display = 'flex';
+  } catch (e) {
+    document.getElementById('explanationText').textContent = '앗, 설명을 불러오지 못했어요. 다시 시도해 주세요.';
+  } finally {
+    loadEl.style.display = 'none';
+    askBtn.disabled = false;
+  }
+}
+
+function setButtonLoading(state) {
+  ['simplerBtn','exampleBtn','quizBtn'].forEach(id => {
+    document.getElementById(id).disabled = state;
+  });
+}
+
+async function getSimpler() {
+  showSecondary('더 쉬운 설명', '아주 쉽게 설명 중…');
+  setButtonLoading(true);
+  const systemPrompt = `너는 초등학교 3~4학년 눈높이로 사회 개념을 설명하는 선생님이야.
+- 아주 짧고 쉬운 말로 2~3문장만 써.
+- 일상생활에서 바로 알 수 있는 말로 설명해.
+- 어린 동생에게 설명하듯 매우 쉽게 써.
+- 이모지는 쓰지 마.`;
+  await fetchSecondary(systemPrompt, `"${currentConcept}"을 더 쉽게 설명해줘.`);
+}
+
+async function getExample() {
+  showSecondary('실생활 예시', '예시 생각 중…');
+  setButtonLoading(true);
+  const systemPrompt = `너는 초등학교 사회 선생님이야. 개념을 실생활 예시로 설명해줘.
+- 초등학생이 실제로 경험하거나 뉴스에서 볼 수 있는 예시를 2~3개 들어줘.
+- 예시마다 왜 그게 그 개념과 관련 있는지 한 문장으로 써줘.
+- 쉽고 친근한 말투로 써. 이모지는 쓰지 마.`;
+  await fetchSecondary(systemPrompt, `"${currentConcept}"의 실생활 예시를 들어줘.`);
+}
+
+function showSecondary(label, loadMsg) {
+  const area = document.getElementById('secondaryArea');
+  area.classList.add('visible');
+  document.getElementById('secondaryLabel').textContent = label;
+  document.getElementById('secondaryLoading').style.display = 'flex';
+  document.getElementById('secondaryText').style.display = 'none';
+  document.getElementById('secondaryText').textContent = '';
+  document.getElementById('quizArea').classList.remove('visible');
+  area.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+async function fetchSecondary(system, user) {
+  try {
+    const result = await callClaude(system, user);
+    document.getElementById('secondaryText').textContent = result.trim();
+    document.getElementById('secondaryText').style.display = 'block';
+  } catch(e) {
+    document.getElementById('secondaryText').textContent = '오류가 발생했어요. 다시 시도해 주세요.';
+    document.getElementById('secondaryText').style.display = 'block';
+  } finally {
+    document.getElementById('secondaryLoading').style.display = 'none';
+    setButtonLoading(false);
+  }
+}
+
+async function getQuiz() {
+  document.getElementById('secondaryArea').classList.remove('visible');
+  const quizArea = document.getElementById('quizArea');
+  quizArea.classList.add('visible');
+  document.getElementById('quizLoading').style.display = 'flex';
+  document.getElementById('quizContent').style.display = 'none';
+  document.getElementById('quizFeedback').className = 'quiz-feedback';
+  document.getElementById('btnO').className = 'choice-btn';
+  document.getElementById('btnX').className = 'choice-btn';
+  document.getElementById('btnO').disabled = false;
+  document.getElementById('btnX').disabled = false;
+  setButtonLoading(true);
+  quizArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+  const systemPrompt = `너는 초등학교 5~6학년 사회 OX 퀴즈를 만드는 선생님이야.
+아래 형식으로만 정확하게 답해줘. 다른 말은 절대 쓰지 마:
+QUESTION: (퀴즈 문장)
+ANSWER: O 또는 X
+EXPLANATION: (정답 이유를 2문장으로)
+
+규칙:
+- 퀴즈 문장은 한 가지 사실만 담은 명확한 문장으로 써.
+- 너무 쉽거나 너무 어렵지 않게 적당히 헷갈리는 문제로 만들어.
+- 이모지는 쓰지 마.`;
+
+  try {
+    const result = await callClaude(systemPrompt, `"${currentConcept}"에 관한 OX 퀴즈 1개만 만들어줘.`);
+    const qMatch = result.match(/QUESTION:\s*(.+)/);
+    const aMatch = result.match(/ANSWER:\s*([OX])/);
+    const eMatch = result.match(/EXPLANATION:\s*([\s\S]+)/);
+
+    if (qMatch && aMatch && eMatch) {
+      document.getElementById('quizQuestion').textContent = qMatch[1].trim();
+      currentAnswer = aMatch[1].trim();
+      document.getElementById('quizFeedback').dataset.explanation = eMatch[1].trim();
+      document.getElementById('quizContent').style.display = 'block';
+    } else {
+      document.getElementById('quizQuestion').textContent = '퀴즈를 불러오지 못했어요. 다시 시도해 주세요.';
+      document.getElementById('quizContent').style.display = 'block';
+    }
+  } catch(e) {
+    document.getElementById('quizQuestion').textContent = '오류가 발생했어요. 다시 시도해 주세요.';
+    document.getElementById('quizContent').style.display = 'block';
+  } finally {
+    document.getElementById('quizLoading').style.display = 'none';
+    setButtonLoading(false);
+  }
+}
+
+function checkAnswer(choice) {
+  if (!currentAnswer) return;
+  const isCorrect = choice === currentAnswer;
+  const feedback = document.getElementById('quizFeedback');
+  const explanation = feedback.dataset.explanation || '';
+
+  const btnO = document.getElementById('btnO');
+  const btnX = document.getElementById('btnX');
+  btnO.disabled = true;
+  btnX.disabled = true;
+
+  if (isCorrect) {
+    feedback.className = 'quiz-feedback correct';
+    feedback.textContent = '정답이에요! 👏  ' + explanation;
+    (choice === 'O' ? btnO : btnX).classList.add('correct');
+  } else {
+    feedback.className = 'quiz-feedback wrong';
+    feedback.textContent = '아쉽게 틀렸어요. 정답은 ' + (currentAnswer === 'O' ? '⭕ 맞아요' : '❌ 틀려요') + '예요.  ' + explanation;
+    (choice === 'O' ? btnO : btnX).classList.add('wrong');
+    (currentAnswer === 'O' ? btnO : btnX).classList.add('correct');
+  }
+}
+</script>
+</body>
+</html>
